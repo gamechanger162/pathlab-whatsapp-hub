@@ -11,12 +11,10 @@ import pino from 'pino';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import db, { MEDIA_DIR, REPORTS_DIR, getSetting, logActivity } from '../db.js';
+import db, { DATA_DIR, MEDIA_DIR, REPORTS_DIR, getSetting, logActivity } from '../db.js';
 import { normalizePhone, toWhatsAppDigits } from '../utils/phone.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, '../..');
-const DEFAULT_AUTH_DIR = path.join(ROOT_DIR, 'data', 'wa-qr-auth');
+const DEFAULT_AUTH_DIR = path.join(DATA_DIR, 'wa-qr-auth');
 
 function getAuthDir() {
   return process.env.WA_QR_AUTH_DIR || DEFAULT_AUTH_DIR;

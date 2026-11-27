@@ -2,7 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import crypto from 'crypto';
 import path from 'path';
-import db, { MEDIA_DIR, getSetting, logActivity } from '../db.js';
+import db, { MEDIA_DIR, getEffectivePublicBaseUrl, getSetting, logActivity } from '../db.js';
 import { normalizePhone } from '../utils/phone.js';
 import { renderTemplate, extractVariables } from '../utils/template.js';
 import { toCsv } from '../utils/parser.js';
@@ -30,8 +30,7 @@ router.post('/upload-media', uploadMedia.single('file'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No media file uploaded.' });
   }
-  const labProfile = getSetting('lab_profile');
-  const base = String(labProfile?.publicBaseUrl || 'http://localhost:3000').replace(/\/$/, '');
+  const base = getEffectivePublicBaseUrl(req);
   const mime = req.file.mimetype || '';
   const mediaType = mime.startsWith('image/') ? 'image' : 'document';
 

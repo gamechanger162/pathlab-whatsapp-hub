@@ -31,3 +31,12 @@ npm run dev
 ```
 - Frontend (Vite): `http://localhost:5173`
 - Backend API: `http://localhost:3001`
+
+## Deploy Online (Render)
+
+Because this app runs a persistent Node.js server (SQLite database, PDF storage, background bulk pacing, and WhatsApp QR WebSocket), deploy the full stack on **Render** (not static-only hosts like Netlify):
+
+1. Open [Render Dashboard](https://dashboard.render.com) → **New +** → **Blueprint** (or **Web Service**).
+2. Connect your GitHub repo (`gamechanger162/pathlab-whatsapp-hub`).
+3. Render automatically reads `render.yaml` (`npm install && npm run build` and `npm start`).
+4. *(Recommended for production)* If using a paid Render instance with a Persistent Disk mounted at `/var/data`, set `STORAGE_DIR=/var/data` in Environment Variables so your SQLite contacts/campaigns, uploaded PDFs, and WhatsApp QR session persist across deploys.

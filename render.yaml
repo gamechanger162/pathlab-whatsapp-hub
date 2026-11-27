@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pathlab-whatsapp-hub
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Optional: if you upgrade from Free plan and attach a Render Persistent Disk at /var/data,
+      # uncomment the lines below so SQLite DB, uploaded PDFs, and WhatsApp QR login survive deploys:
+      # - key: STORAGE_DIR
+      #   value: /var/data

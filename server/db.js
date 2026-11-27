@@ -6,8 +6,9 @@ import { extractVariables } from './utils/template.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT_DIR, 'data');
-export const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
+const STORAGE_ROOT = process.env.STORAGE_DIR || ROOT_DIR;
+export const DATA_DIR = process.env.DATA_DIR || path.join(STORAGE_ROOT, 'data');
+export const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(STORAGE_ROOT, 'uploads');
 export const REPORTS_DIR = path.join(UPLOADS_DIR, 'reports');
 export const MEDIA_DIR = path.join(UPLOADS_DIR, 'media');
 
@@ -132,10 +133,24 @@ export const DEFAULT_LAB_PROFILE = {
   labAddress: 'Shop 14, Ground Floor, Health Plaza, Sector 18',
   labTimings: 'Mon–Sun: 7:00 AM – 9:00 PM',
   defaultCountryCode: '+91',
-  publicBaseUrl: 'http://localhost:3000',
+  publicBaseUrl: process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000',
   optOutFooter: 'Reply STOP to opt out of lab updates.',
   testPhone: '+919811055440'
 };
+
+export function getEffectivePublicBaseUrl(req) {
+  const labProfile = getSetting('lab_profile', DEFAULT_LAB_PROFILE);
+  const configured = String(labProfile?.publicBaseUrl || '').trim().replace(/\/$/, '');
+  if (configured && configured !== 'http://localhost:3000') {
+    return configured;
+  }
+  const envUrl = process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL;
+  if (envUrl) return String(envUrl).trim().replace(/\/$/, '');
+  if (req && req.get && req.get('host')) {
+    return `${req.protocol}://${req.get('host')}`;
+  }
+  return configured || 'http://localhost:3000';
+}
 
 export const DEFAULT_WHATSAPP_CONFIG = {
   mode: 'simulator', // 'simulator' | 'meta_cloud' | 'custom_webhook' | 'web_queue'

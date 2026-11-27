@@ -3,7 +3,7 @@ import multer from 'multer';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import db, { REPORTS_DIR, getSetting, logActivity } from '../db.js';
+import db, { REPORTS_DIR, getEffectivePublicBaseUrl, getSetting, logActivity } from '../db.js';
 import { extractPhoneFromFilename, normalizePhone } from '../utils/phone.js';
 import { renderTemplate, extractVariables } from '../utils/template.js';
 import { startCampaign, syncCampaignCounts } from '../services/campaignRunner.js';
@@ -42,12 +42,12 @@ function guessTestAndSampleFromFilename(filename) {
   return { sampleId, testName };
 }
 
-router.get('/', (_req, res) => {
-  const labProfile = getSetting('lab_profile');
+router.get('/', (req, res) => {
+  const baseUrl = getEffectivePublicBaseUrl(req);
   const rows = db.prepare('SELECT * FROM reports ORDER BY id DESC').all();
   const reports = rows.map((r) => ({
     ...r,
-    url: buildReportUrl(r, labProfile?.publicBaseUrl)
+    url: buildReportUrl(r, baseUrl)
   }));
   res.json({ reports });
 });
@@ -114,7 +114,7 @@ router.post('/upload', upload.array('files', 50), (req, res) => {
     createdReports.push({
       ...row,
       matched: Boolean(phone),
-      url: buildReportUrl(row, labProfile?.publicBaseUrl)
+      url: buildReportUrl(row, getEffectivePublicBaseUrl(req))
     });
   }
 
@@ -166,7 +166,7 @@ router.put('/:id', (req, res) => {
   const updated = db.prepare('SELECT * FROM reports WHERE id = ?').get(id);
   res.json({
     ...updated,
-    url: buildReportUrl(updated, labProfile?.publicBaseUrl)
+    url: buildReportUrl(updated, getEffectivePublicBaseUrl(req))
   });
 });
 
@@ -247,9 +247,10 @@ router.post('/dispatch', (req, res) => {
   const markReportDispatched = db.prepare('UPDATE reports SET dispatched_campaign_id = ? WHERE id = ?');
   const checkContact = db.prepare('SELECT id, opted_out FROM contacts WHERE phone = ?');
 
+  const baseUrl = getEffectivePublicBaseUrl(req);
   const tx = db.transaction(() => {
     for (const r of sendable) {
-      const reportUrl = buildReportUrl(r, labProfile?.publicBaseUrl);
+      const reportUrl = buildReportUrl(r, baseUrl);
       const contact = r.contact_id
         ? db.prepare('SELECT id, opted_out FROM contacts WHERE id = ?').get(r.contact_id)
         : checkContact.get(r.phone);

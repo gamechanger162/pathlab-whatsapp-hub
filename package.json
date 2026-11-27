@@ -1,6 +1,9 @@
 {
   "name": "pathlab-whatsapp-hub",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "description": "Simple & versatile bulk WhatsApp messaging web app for Pathology Labs & Diagnostic Centers",
   "type": "module",
   "scripts": {
